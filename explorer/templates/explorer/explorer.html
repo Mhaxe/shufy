@@ -1,0 +1,771 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Shufy</title>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;600;700&family=Syne:wght@400;700;800&display=swap" rel="stylesheet">
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        :root {
+            --bg: #0a0e0f;
+            --surface: #111618;
+            --surface2: #161c1e;
+            --border: #1e2a2d;
+            --accent: #00e5a0;
+            --accent-dim: #00e5a015;
+            --text: #cdd9db;
+            --text-dim: #4a6068;
+            --danger: #ff4557;
+            --warn: #f5a623;
+            --radius: 6px;
+        }
+
+        body {
+            background: var(--bg);
+            color: var(--text);
+            font-family: 'JetBrains Mono', monospace;
+            min-height: 100vh;
+            padding: 1rem 1.5rem;
+            background-image:
+                radial-gradient(ellipse 80% 40% at 50% -10%, #00e5a010, transparent),
+                repeating-linear-gradient(0deg, transparent, transparent 40px, #ffffff03 40px, #ffffff03 41px),
+                repeating-linear-gradient(90deg, transparent, transparent 40px, #ffffff03 40px, #ffffff03 41px);
+        }
+
+        /* Topbar */
+        .topbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0.75rem 1rem;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            margin-bottom: 1rem;
+        }
+
+        .topbar-left {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-family: 'Syne', sans-serif;
+            font-weight: 800;
+            font-size: 1rem;
+            color: #fff;
+        }
+
+        .topbar-left span { color: var(--accent); }
+
+        .topbar-nav {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .nav-btn {
+            background: transparent;
+            border: 1px solid var(--border);
+            color: var(--text-dim);
+            padding: 0.35rem 0.75rem;
+            border-radius: var(--radius);
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.75rem;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            transition: all 0.2s;
+        }
+
+        .nav-btn:hover { border-color: var(--accent); color: var(--accent); }
+        .nav-btn.danger:hover { border-color: var(--danger); color: var(--danger); }
+
+        /* Breadcrumb */
+        .breadcrumb {
+            display: flex;
+            align-items: center;
+            gap: 0.25rem;
+            font-size: 0.75rem;
+            color: var(--text-dim);
+            padding: 0.6rem 1rem;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            margin-bottom: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .breadcrumb a {
+            color: var(--text-dim);
+            text-decoration: none;
+            padding: 0.15rem 0.4rem;
+            border-radius: 4px;
+            transition: all 0.15s;
+        }
+
+        .breadcrumb a:hover { color: var(--accent); background: var(--accent-dim); }
+        .breadcrumb .sep { color: #2a3a3e; }
+        .breadcrumb a:last-child { color: var(--text); }
+
+        /* Toolbar */
+        .toolbar {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            margin-bottom: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .toolbar-group {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 0.4rem 0.75rem;
+        }
+
+        .toolbar input[type="text"] {
+            background: transparent;
+            border: none;
+            color: var(--text);
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.8rem;
+            outline: none;
+            width: 160px;
+        }
+
+        .toolbar input[type="text"]::placeholder { color: var(--text-dim); }
+
+        .toolbar select {
+            background: var(--bg);
+            border: 1px solid var(--border);
+            color: var(--text);
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.75rem;
+            padding: 0.3rem 0.5rem;
+            border-radius: 4px;
+            outline: none;
+            cursor: pointer;
+        }
+
+        .toolbar-btn {
+            background: var(--accent);
+            border: none;
+            color: #000;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.75rem;
+            font-weight: 700;
+            padding: 0.35rem 0.75rem;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .toolbar-btn:hover { background: #00ffb3; }
+
+        .toolbar-btn.upload {
+            background: transparent;
+            border: 1px solid var(--border);
+            color: var(--text);
+        }
+
+        .toolbar-btn.upload:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-dim); }
+
+        .toolbar input[type="file"] { display: none; }
+
+        .upload-label {
+            background: transparent;
+            border: 1px solid var(--border);
+            color: var(--text);
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.75rem;
+            padding: 0.35rem 0.75rem;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+
+        .upload-label:hover { border-color: var(--accent); color: var(--accent); }
+
+        /* Path bar */
+        .path-bar {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            margin-bottom: 1rem;
+        }
+
+        .path-bar h3 {
+            font-size: 0.8rem;
+            color: var(--text-dim);
+            font-weight: 400;
+        }
+
+        .path-bar h3 span { color: var(--accent); }
+
+        .up-btn {
+            font-size: 0.75rem;
+            color: var(--text-dim);
+            text-decoration: none;
+            border: 1px solid var(--border);
+            padding: 0.2rem 0.6rem;
+            border-radius: 4px;
+            transition: all 0.15s;
+        }
+
+        .up-btn:hover { color: var(--accent); border-color: var(--accent); }
+
+        /* Table */
+        .file-table-wrap {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            overflow: hidden;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.8rem;
+        }
+
+        thead tr {
+            background: var(--surface2);
+            border-bottom: 1px solid var(--border);
+        }
+
+        th {
+            padding: 0.65rem 1rem;
+            text-align: left;
+            font-size: 0.65rem;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            color: var(--text-dim);
+            font-weight: 400;
+        }
+
+        tbody tr {
+            border-bottom: 1px solid var(--border);
+            transition: background 0.15s;
+        }
+
+        tbody tr:last-child { border-bottom: none; }
+        tbody tr:hover { background: #ffffff04; }
+
+        td {
+            padding: 0.55rem 1rem;
+            color: var(--text);
+            white-space: nowrap;
+        }
+
+        td a {
+            color: var(--text);
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            transition: color 0.15s;
+        }
+
+        td a:hover { color: var(--accent); }
+
+        .file-icon { font-size: 0.9rem; }
+
+        .badge {
+            font-size: 0.6rem;
+            padding: 0.1rem 0.4rem;
+            border-radius: 3px;
+            letter-spacing: 0.08em;
+        }
+
+        .badge-dir { background: #00e5a015; color: var(--accent); border: 1px solid #00e5a030; }
+        .badge-file { background: #ffffff08; color: var(--text-dim); border: 1px solid var(--border); }
+        .badge-link { background: #0af1; color: #0af; border: 1px solid #0af3; }
+
+        .perm { font-size: 0.72rem; color: var(--text-dim); letter-spacing: 0.05em; }
+
+        /* Action buttons in table */
+        .action-cell {
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+
+        .act-btn {
+            background: transparent;
+            border: 1px solid var(--border);
+            color: var(--text-dim);
+            font-size: 0.7rem;
+            padding: 0.2rem 0.5rem;
+            border-radius: 4px;
+            cursor: pointer;
+            font-family: 'JetBrains Mono', monospace;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            transition: all 0.15s;
+        }
+
+        .act-btn:hover { border-color: var(--accent); color: var(--accent); }
+        .act-btn.del:hover { border-color: var(--danger); color: var(--danger); }
+
+        .rename-input {
+            background: var(--bg);
+            border: 1px solid var(--border);
+            color: var(--text);
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.72rem;
+            padding: 0.2rem 0.5rem;
+            border-radius: 4px;
+            width: 120px;
+            outline: none;
+        }
+
+        .rename-input:focus { border-color: var(--accent); }
+
+                /* Grid view */
+        .file-grid {
+            display: none;
+            grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+            gap: 0.75rem;
+            padding: 1rem;
+        }
+
+        .file-grid.active { display: grid; }
+        .file-table-wrap.hidden { display: none; }
+
+        .grid-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 1rem 0.5rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.5rem;
+            cursor: pointer;
+            text-decoration: none;
+            transition: all 0.2s;
+            text-align: center;
+        }
+
+        .grid-card:hover {
+            border-color: var(--accent);
+            background: var(--accent-dim);
+            transform: translateY(-2px);
+        }
+
+        .grid-icon { font-size: 2rem; line-height: 1; }
+
+        .grid-name {
+            font-size: 0.7rem;
+            color: var(--text);
+            word-break: break-all;
+            line-height: 1.3;
+        }
+
+        .grid-card:hover .grid-name { color: var(--accent); }
+    </style>
+</head>
+
+
+<script>
+function toggleRename(id) {
+    const pencil = document.getElementById('pencil-' + id);
+    const form = document.getElementById('rename-form-' + id);
+    const isHidden = form.style.display === 'none';
+
+    form.style.display = isHidden ? 'inline-flex' : 'none';
+    pencil.style.display = isHidden ? 'none' : 'inline-flex';
+
+    if (isHidden) document.getElementById('rename-input-' + id).focus();
+}
+</script>
+<script>
+    const history = [];
+    let historyIndex = -1;
+
+    function toggleTerminal() {
+        const panel = document.getElementById('terminal-panel');
+        const isHidden = panel.style.display === 'none';
+        panel.style.display = isHidden ? 'flex' : 'none';
+        if (isHidden) document.getElementById('terminal-input').focus();
+    }
+
+    function handleTerminalKey(e) {
+        if (e.key === 'Enter') {
+            runCommand();
+        } else if (e.key === 'ArrowUp') {
+            e.preventDefault();
+            if (historyIndex < history.length - 1) {
+                historyIndex++;
+                document.getElementById('terminal-input').value = history[history.length - 1 - historyIndex];
+            }
+        } else if (e.key === 'ArrowDown') {
+            e.preventDefault();
+            if (historyIndex > 0) {
+                historyIndex--;
+                document.getElementById('terminal-input').value = history[history.length - 1 - historyIndex];
+            } else {
+                historyIndex = -1;
+                document.getElementById('terminal-input').value = '';
+            }
+        }
+    }
+
+    function appendOutput(command, output) {
+        const out = document.getElementById('terminal-output');
+        const entry = document.createElement('div');
+        entry.style.marginBottom = '0.5rem';
+        entry.innerHTML = `<span style="color:#00e5a0;">$ </span><span style="color:#fff;">${escapeHtml(command)}</span>\n${escapeHtml(output)}`;
+        out.appendChild(entry);
+        out.scrollTop = out.scrollHeight;
+    }
+
+    function escapeHtml(text) {
+        return text.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+    }
+
+    async function runCommand() {
+        const input = document.getElementById('terminal-input');
+        const command = input.value.trim();
+        if (!command) return;
+
+        // Add to history
+        history.push(command);
+        historyIndex = -1;
+        input.value = '';
+
+        // Handle clear
+        if (command === 'clear') {
+            document.getElementById('terminal-output').innerHTML = '';
+            return;
+        }
+
+        try {
+            const formData = new FormData();
+            formData.append('command', command);
+            formData.append('csrfmiddlewaretoken', '{{ csrf_token }}');
+
+            const response = await fetch("{% url 'terminal' %}", {
+                method: 'POST',
+                body: formData
+            });
+
+            const data = await response.json();
+            appendOutput(command, data.output || data.error || '(no output)');
+        } catch (err) {
+            appendOutput(command, 'Request failed: ' + err);
+        }
+    }
+</script>
+
+<body>
+
+<!-- Topbar -->
+<div class="topbar">
+    <div class="topbar-left">⚡ <span>Shufy</span></div>
+    <div class="topbar-nav">
+        <a href="?path=/" class="nav-btn">/ root</a>
+        <a href="?path={{ home_directory }}" class="nav-btn">~ home</a>
+        <a href="{% url 'disconnect' %}" class="nav-btn danger">disconnect</a>
+    </div>
+</div>
+
+<!-- Breadcrumb -->
+<div class="breadcrumb">
+    {% for crumb in breadcrumb %}
+        <a href="?path={{ crumb.path }}">{{ crumb.name }}</a>
+        {% if not forloop.last %}<span class="sep">/</span>{% endif %}
+    {% endfor %}
+</div>
+
+<!-- Toolbar -->
+<div class="toolbar">
+    <!-- Create -->
+    <form method="post" action="{% url 'create' %}" style="display:contents;">
+        {% csrf_token %}
+        <input type="hidden" name="current_path" value="{{ current_path }}">
+        <div class="toolbar-group">
+            <input type="text" name="name" placeholder="New name...">
+            <select name="kind">
+                <option value="file">File</option>
+                <option value="dir">Directory</option>
+            </select>
+            <button type="submit" class="toolbar-btn">+ Create</button>
+        </div>
+    </form>
+
+    <!-- Upload -->
+    <form method="POST" action="{% url 'upload' %}" enctype="multipart/form-data" id="upload-form">
+        {% csrf_token %}
+        <input type="hidden" name="current_path" value="{{ current_path }}">
+        <input type="file" name="file" id="file-input" onchange="document.getElementById('upload-form').submit()">
+        <label for="file-input" class="upload-label">↑ Upload File</label>
+    </form>
+
+    <!-- View Toggle -->
+    <div class="toolbar-group" style="gap:0.25rem;">
+        <button onclick="setView('table')" id="btn-table" class="toolbar-btn" style="background:var(--accent); color:#000;">☰ List</button>
+        <button onclick="setView('grid')" id="btn-grid" class="toolbar-btn" style="background:transparent; border:1px solid var(--border); color:var(--text-dim);">⊞ Grid</button>
+    </div>
+</div>
+
+<!-- Path + Go Up -->
+<div class="path-bar">
+    {% if parent_path != current_path %}
+        <a href="?path={{ parent_path }}" class="up-btn">↑ up</a>
+    {% endif %}
+    <h3>dir: <span>{{ current_path }}</span></h3>
+</div>
+
+<!-- File Table -->
+<div class="file-table-wrap">
+    <table>
+        <thead>
+            <tr>
+                <th>Name</th>
+                <th>Type</th>
+                <th>Size</th>
+                <th>Permissions</th>
+                <th>UID</th>
+                <th>GID</th>
+                <th>Modified</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+        {% for item in entries %}
+        <tr>
+            <td>
+                {% if item.is_symlink %}
+                    {% if item.is_dir %}
+                        <a href="?path={{ item.path }}"><span class="file-icon">🔗</span>{{ item.name }}</a>
+                    {% else %}
+                        <a href="{% url 'edit' %}?path={{ item.path }}"><span class="file-icon">🔗</span>{{ item.name }}</a>
+                    {% endif %}
+                {% elif item.is_dir %}
+                    <a href="?path={{ item.path }}"><span class="file-icon">📁</span>{{ item.name }}</a>
+                {% else %}
+                    <a href="{% url 'edit' %}?path={{ item.path }}"><span class="file-icon">📄</span>{{ item.name }}</a>
+                {% endif %}
+            </td>
+            <td>
+                {% if item.is_symlink %}
+                    <span class="badge badge-link">symlink</span>
+                {% elif item.is_dir %}
+                    <span class="badge badge-dir">dir</span>
+                {% else %}
+                    <span class="badge badge-file">file</span>
+                {% endif %}
+            </td>
+            <td>{{ item.size }}</td>
+            <td><span class="perm">{{ item.permissions }}</span></td>
+            <td>{{ item.uid }}</td>
+            <td>{{ item.gid }}</td>
+            <td>{{ item.modified }}</td>
+            <td>
+                <div class="action-cell">
+                    {% if not item.is_dir %}
+                        <button type="button" class="act-btn" onclick="downloadFile('{{ item.path }}')">↓</button>
+                    {% endif %}
+
+                    <!-- Rename toggle -->
+                    <button type="button" class="act-btn" id="pencil-{{ forloop.counter }}" onclick="toggleRename({{ forloop.counter }})">✎</button>
+
+                    <form method="post" action="{% url 'rename' %}"
+                          style="display:none; gap:0.3rem; align-items:center;"
+                          id="rename-form-{{ forloop.counter }}">
+                        {% csrf_token %}
+                        <input type="hidden" name="path" value="{{ item.path }}">
+                        <input type="text" name="new_name" placeholder="{{ item.name }}" class="rename-input" required id="rename-input-{{ forloop.counter }}">
+                        <button type="submit" class="act-btn">↩</button>
+                        <button type="button" class="act-btn del" onclick="toggleRename({{ forloop.counter }})">✕</button>
+                    </form>
+
+                    <!-- Delete -->
+                    <form method="post" action="{% url 'delete' %}"
+                          style="display:inline;"
+                          onsubmit="return confirm('Delete {{ item.name }}?')">
+                        {% csrf_token %}
+                        <input type="hidden" name="path" value="{{ item.path }}">
+                        <input type="hidden" name="is_dir" value="{{ item.is_dir }}">
+                        <button type="submit" class="act-btn del">🗑</button>
+                    </form>
+                </div>
+            </td>
+        </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<!-- Grid View -->
+<div class="file-grid" id="file-grid">
+    {% for item in entries %}
+        {% if item.is_symlink %}
+            {% if item.is_dir %}
+                <a href="?path={{ item.path }}" class="grid-card">
+                    <span class="grid-icon">🔗</span>
+                    <span class="grid-name">{{ item.name }}</span>
+                </a>
+            {% else %}
+                <a href="{% url 'edit' %}?path={{ item.path }}" class="grid-card">
+                    <span class="grid-icon">🔗</span>
+                    <span class="grid-name">{{ item.name }}</span>
+                </a>
+            {% endif %}
+        {% elif item.is_dir %}
+            <a href="?path={{ item.path }}" class="grid-card">
+                <span class="grid-icon">📁</span>
+                <span class="grid-name">{{ item.name }}</span>
+            </a>
+        {% else %}
+            <a href="{% url 'edit' %}?path={{ item.path }}" class="grid-card">
+                <span class="grid-icon">📄</span>
+                <span class="grid-name">{{ item.name }}</span>
+            </a>
+        {% endif %}
+    {% endfor %}
+</div>
+
+<!-- Terminal Toggle Button -->
+<button id="terminal-toggle" onclick="toggleTerminal()"
+    style="position:fixed; bottom:1.5rem; right:1.5rem; background:var(--accent); color:#000;
+           border:none; border-radius:50%; width:44px; height:44px; font-size:1.2rem;
+           cursor:pointer; z-index:100; font-weight:700; box-shadow: 0 0 20px #00e5a040;
+           transition: all 0.2s;">
+    >_
+</button>
+
+<!-- Terminal Panel -->
+<div id="terminal-panel" style="display:none; position:fixed; bottom:0; left:0; right:0;
+     height:340px; background:#0a0e0f; border-top:1px solid #1e2a2d;
+     flex-direction:column; z-index:99; font-family:'JetBrains Mono',monospace;">
+
+    <!-- Terminal header -->
+    <div style="display:flex; align-items:center; justify-content:space-between;
+                padding:0.5rem 1rem; background:#111618; border-bottom:1px solid #1e2a2d;
+                font-size:0.65rem; letter-spacing:0.12em; text-transform:uppercase; color:#4a6068;">
+        <div><span style="color:#00e5a0;">●</span> &nbsp;terminal</div>
+        <button onclick="toggleTerminal()"
+            style="background:transparent; border:none; color:#4a6068; cursor:pointer; font-size:0.9rem;">✕</button>
+    </div>
+
+    <!-- Output area -->
+    <div id="terminal-output"
+        style="flex:1; overflow-y:auto; padding:0.75rem 1rem; font-size:0.8rem;
+               line-height:1.6; color:#cdd9db; white-space:pre-wrap; word-break:break-all;">
+        <span style="color:#00e5a0;">Connected. Type a command.</span>
+    </div>
+
+    <!-- Input bar -->
+    <div style="display:flex; align-items:center; gap:0.5rem; padding:0.5rem 1rem;
+                border-top:1px solid #1e2a2d; background:#111618;">
+        <span style="color:#00e5a0; font-size:0.85rem;">$</span>
+        <input id="terminal-input" type="text"
+            placeholder="enter command..."
+            style="flex:1; background:transparent; border:none; color:#cdd9db;
+                   font-family:'JetBrains Mono',monospace; font-size:0.82rem; outline:none;"
+            onkeydown="handleTerminalKey(event)">
+        <button onclick="runCommand()"
+            style="background:transparent; border:1px solid #1e2a2d; color:#4a6068;
+                   font-family:'JetBrains Mono',monospace; font-size:0.75rem;
+                   padding:0.25rem 0.6rem; border-radius:4px; cursor:pointer;
+                   transition:all 0.15s;">
+            run
+        </button>
+    </div>
+</div>
+
+
+
+</body>
+
+<script>
+function setView(view) {
+    const table = document.querySelector('.file-table-wrap');
+    const grid = document.getElementById('file-grid');
+    const btnTable = document.getElementById('btn-table');
+    const btnGrid = document.getElementById('btn-grid');
+
+    if (view === 'grid') {
+        table.classList.add('hidden');
+        grid.classList.add('active');
+        btnGrid.style.background = 'var(--accent)';
+        btnGrid.style.color = '#000';
+        btnGrid.style.border = 'none';
+        btnTable.style.background = 'transparent';
+        btnTable.style.color = 'var(--text-dim)';
+        btnTable.style.border = '1px solid var(--border)';
+        localStorage.setItem('shufy-view', 'grid');
+    } else {
+        table.classList.remove('hidden');
+        grid.classList.remove('active');
+        btnTable.style.background = 'var(--accent)';
+        btnTable.style.color = '#000';
+        btnTable.style.border = 'none';
+        btnGrid.style.background = 'transparent';
+        btnGrid.style.color = 'var(--text-dim)';
+        btnGrid.style.border = '1px solid var(--border)';
+        localStorage.setItem('shufy-view', 'table');
+    }
+}
+
+function downloadFile(path) {
+    const filename = path.split('/').pop();
+
+    // Wait for pywebview to inject its API (it's async on load)
+    function tryDesktop(retries) {
+        if (window.pywebview && window.pywebview.api && window.pywebview.api.download_file) {
+            window.pywebview.api.download_file(path, filename)
+                .then(result => {
+                    if (result && !result.ok && result.msg !== 'Cancelled') {
+                        alert('Download failed: ' + result.msg);
+                    }
+                });
+        } else if (retries > 0) {
+            setTimeout(() => tryDesktop(retries - 1), 200);
+        } else {
+            // Confirmed not desktop — use browser blob fallback
+            browserDownload(path, filename);
+        }
+    }
+
+    // If pywebview object exists at all, we're in desktop — wait for API
+    if (window.pywebview) {
+        tryDesktop(10); // retry up to 10x (2 seconds total)
+    } else {
+        browserDownload(path, filename);
+    }
+}
+
+function browserDownload(path, filename) {
+    const url = `/download/?path=${encodeURIComponent(path)}`;
+    fetch(url)
+        .then(res => {
+            if (!res.ok) return res.text().then(t => { throw new Error(t); });
+            return res.blob();
+        })
+        .then(blob => {
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = filename;
+            a.click();
+            URL.revokeObjectURL(a.href);
+        })
+        .catch(err => alert('Download failed: ' + err.message));
+}
+
+// Remember preference across navigation
+const savedView = localStorage.getItem('shufy-view');
+if (savedView === 'grid') setView('grid');
+</script>
+</html>

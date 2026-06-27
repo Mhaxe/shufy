@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Edit — {{ path }}</title>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;600;700&family=Syne:wght@400;700;800&display=swap" rel="stylesheet">
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        :root {
+            --bg: #0a0e0f;
+            --surface: #111618;
+            --surface2: #161c1e;
+            --border: #1e2a2d;
+            --accent: #00e5a0;
+            --accent-dim: #00e5a015;
+            --text: #cdd9db;
+            --text-dim: #4a6068;
+            --danger: #ff4557;
+            --radius: 6px;
+        }
+
+        body {
+            background: var(--bg);
+            color: var(--text);
+            font-family: 'JetBrains Mono', monospace;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            padding: 1rem 1.5rem;
+            background-image:
+                radial-gradient(ellipse 80% 40% at 50% -10%, #00e5a010, transparent),
+                repeating-linear-gradient(0deg, transparent, transparent 40px, #ffffff03 40px, #ffffff03 41px),
+                repeating-linear-gradient(90deg, transparent, transparent 40px, #ffffff03 40px, #ffffff03 41px);
+        }
+
+        /* Topbar */
+        .topbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0.75rem 1rem;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            margin-bottom: 1rem;
+            flex-shrink: 0;
+        }
+
+        .topbar-left {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .logo {
+            font-family: 'Syne', sans-serif;
+            font-weight: 800;
+            font-size: 1rem;
+            color: #fff;
+        }
+
+        .logo span { color: var(--accent); }
+
+        .file-path {
+            font-size: 0.75rem;
+            color: var(--text-dim);
+        }
+
+        .file-path em {
+            color: var(--accent);
+            font-style: normal;
+        }
+
+        .topbar-right {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .nav-btn {
+            background: transparent;
+            border: 1px solid var(--border);
+            color: var(--text-dim);
+            padding: 0.35rem 0.75rem;
+            border-radius: var(--radius);
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.75rem;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            transition: all 0.2s;
+        }
+
+        .nav-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+        .save-btn {
+            background: var(--accent);
+            border: none;
+            color: #000;
+            font-family: 'Syne', sans-serif;
+            font-size: 0.85rem;
+            font-weight: 700;
+            padding: 0.35rem 1.1rem;
+            border-radius: var(--radius);
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .save-btn:hover {
+            background: #00ffb3;
+            box-shadow: 0 0 16px #00e5a035;
+        }
+
+        /* Error */
+        .error-box {
+            background: #ff455712;
+            border: 1px solid #ff455740;
+            color: var(--danger);
+            border-radius: var(--radius);
+            padding: 1rem 1.25rem;
+            font-size: 0.85rem;
+        }
+
+        /* Editor wrapper */
+        .editor-wrap {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            overflow: hidden;
+            min-height: 0;
+        }
+
+        .editor-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0.5rem 1rem;
+            background: var(--surface2);
+            border-bottom: 1px solid var(--border);
+            font-size: 0.65rem;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            color: var(--text-dim);
+            flex-shrink: 0;
+        }
+
+        .editor-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--accent);
+            display: inline-block;
+            margin-right: 0.4rem;
+            box-shadow: 0 0 6px var(--accent);
+        }
+
+        textarea {
+            flex: 1;
+            width: 100%;
+            background: var(--bg);
+            border: none;
+            color: var(--text);
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.82rem;
+            line-height: 1.7;
+            padding: 1rem 1.25rem;
+            resize: none;
+            outline: none;
+            min-height: 70vh;
+            tab-size: 4;
+        }
+
+        textarea::selection {
+            background: #00e5a025;
+        }
+
+        /* Line count status bar */
+        .status-bar {
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+            padding: 0.4rem 1rem;
+            background: var(--surface2);
+            border-top: 1px solid var(--border);
+            font-size: 0.65rem;
+            color: var(--text-dim);
+            letter-spacing: 0.08em;
+            flex-shrink: 0;
+        }
+
+        .status-bar span { color: var(--text); }
+    </style>
+</head>
+<body>
+
+<!-- Topbar -->
+<div class="topbar">
+    <div class="topbar-left">
+        <div class="logo">⚡ <span>Shufy</span></div>
+        <div class="file-path">editing: <em>{{ path }}</em></div>
+    </div>
+    <div class="topbar-right">
+        <a href="/explorer/?path={{ parent_path }}" class="nav-btn">← back</a>
+        {% if not error %}
+        <button type="submit" form="edit-form" class="save-btn">↓ Save</button>
+        {% endif %}
+    </div>
+</div>
+
+{% if error %}
+<div class="error-box">⚠ {{ error }}</div>
+{% else %}
+<form method="POST" id="edit-form" style="flex:1; display:flex; flex-direction:column; min-height:0;">
+    {% csrf_token %}
+    <input type="hidden" name="path" value="{{ path }}">
+
+    <div class="editor-wrap">
+        <div class="editor-header">
+            <div><span class="editor-dot"></span>{{ path }}</div>
+            <div id="cursor-pos">Ln 1, Col 1</div>
+        </div>
+
+        <textarea name="content" id="editor" spellcheck="false">{{ content }}</textarea>
+
+        <div class="status-bar">
+            <div>Lines: <span id="line-count">0</span></div>
+            <div>Chars: <span id="char-count">0</span></div>
+            <div>Size: <span id="size-count">0 B</span></div>
+        </div>
+    </div>
+</form>
+{% endif %}
+
+<script>
+    const editor = document.getElementById('editor');
+    const lineCount = document.getElementById('line-count');
+    const charCount = document.getElementById('char-count');
+    const sizeCount = document.getElementById('size-count');
+    const cursorPos = document.getElementById('cursor-pos');
+
+    function updateStats() {
+        const text = editor.value;
+        const lines = text.split('\n').length;
+        const chars = text.length;
+        const bytes = new Blob([text]).size;
+        const size = bytes < 1024 ? bytes + ' B' : (bytes / 1024).toFixed(1) + ' KB';
+
+        lineCount.textContent = lines;
+        charCount.textContent = chars;
+        sizeCount.textContent = size;
+    }
+
+    function updateCursor() {
+        const text = editor.value.substring(0, editor.selectionStart);
+        const lines = text.split('\n');
+        const ln = lines.length;
+        const col = lines[lines.length - 1].length + 1;
+        cursorPos.textContent = `Ln ${ln}, Col ${col}`;
+    }
+
+    // Ctrl+S to save
+    editor.addEventListener('keydown', e => {
+        if (e.ctrlKey && e.key === 's') {
+            e.preventDefault();
+            document.getElementById('edit-form').submit();
+        }
+
+        // Tab key inserts spaces
+        if (e.key === 'Tab') {
+            e.preventDefault();
+            const start = editor.selectionStart;
+            const end = editor.selectionEnd;
+            editor.value = editor.value.substring(0, start) + '    ' + editor.value.substring(end);
+            editor.selectionStart = editor.selectionEnd = start + 4;
+            updateStats();
+        }
+    });
+
+    editor.addEventListener('input', updateStats);
+    editor.addEventListener('keyup', updateCursor);
+    editor.addEventListener('click', updateCursor);
+
+    updateStats();
+</script>
+
+</body>
+</html>

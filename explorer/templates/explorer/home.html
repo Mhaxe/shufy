@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>VM File Explorer</title>
+</head>
+<body>
+
+<h2>Connect to VM</h2>
+
+<form method="POST">
+    {% csrf_token %}
+    <input type="text" name="host" placeholder="Host" value="{{ host }}" required>
+    <input type="number" name="port" placeholder="Port" value="{{ port|default:22 }}" required>
+    <input type="text" name="username" placeholder="Username" value="{{ username }}" required>
+    <input type="password" name="password" placeholder="Password" value="{{ password }}" required>
+    <input type="text" name="path" placeholder="Path" value="{{ current_path|default:'.' }}">
+    <button type="submit">Connect</button>
+</form>
+
+<hr>
+
+{% if error %}
+    <p style="color:red;">Error: {{ error }}</p>
+{% endif %}
+
+{% if files %}
+    <h3>Directory: {{ current_path }}</h3>
+    <ul>
+        {% for file in files %}
+            <li>
+                {% if file.is_dir %}
+                    📁
+                {% else %}
+                    📄
+                {% endif %}
+                {{ file.name }}
+            </li>
+        {% endfor %}
+    </ul>
+{% endif %}
+
+</body>
+</html>

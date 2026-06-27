@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Shufy - VM File Explorer</title>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;600;700&family=Syne:wght@400;700;800&display=swap" rel="stylesheet">
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        :root {
+            --bg: #0a0e0f;
+            --surface: #111618;
+            --border: #1e2a2d;
+            --accent: #00e5a0;
+            --accent-dim: #00e5a020;
+            --accent2: #0af;
+            --text: #cdd9db;
+            --text-dim: #4a6068;
+            --danger: #ff4557;
+            --radius: 6px;
+        }
+
+        body {
+            background: var(--bg);
+            color: var(--text);
+            font-family: 'JetBrains Mono', monospace;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+            background-image:
+                radial-gradient(ellipse 80% 50% at 50% -20%, #00e5a015, transparent),
+                repeating-linear-gradient(0deg, transparent, transparent 40px, #ffffff03 40px, #ffffff03 41px),
+                repeating-linear-gradient(90deg, transparent, transparent 40px, #ffffff03 40px, #ffffff03 41px);
+        }
+
+        .container {
+            width: 100%;
+            max-width: 520px;
+            animation: fadeUp 0.5s ease both;
+        }
+
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .logo {
+            text-align: center;
+            margin-bottom: 2.5rem;
+        }
+
+        .logo-icon {
+            font-size: 2.5rem;
+            display: block;
+            margin-bottom: 0.5rem;
+            filter: drop-shadow(0 0 20px var(--accent));
+        }
+
+        .logo h1 {
+            font-family: 'Syne', sans-serif;
+            font-size: 1.6rem;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            color: #fff;
+        }
+
+        .logo h1 span { color: var(--accent); }
+
+        .logo p {
+            font-size: 0.7rem;
+            color: var(--text-dim);
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+            margin-top: 0.3rem;
+        }
+
+        /* Profiles */
+        .profiles-section {
+            margin-bottom: 1.5rem;
+            animation: fadeUp 0.5s 0.1s ease both;
+        }
+
+        .section-label {
+            font-size: 0.65rem;
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+            color: var(--text-dim);
+            margin-bottom: 0.75rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .section-label::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: var(--border);
+        }
+
+        .profile-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .profile-connect {
+            flex: 1;
+        }
+
+        .profile-connect button {
+            width: 100%;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            color: var(--text);
+            padding: 0.65rem 1rem;
+            border-radius: var(--radius);
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.8rem;
+            cursor: pointer;
+            text-align: left;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+        }
+
+        .profile-connect button:hover {
+            border-color: var(--accent);
+            color: var(--accent);
+            background: var(--accent-dim);
+        }
+
+        .profile-connect button .profile-name {
+            color: #fff;
+            font-weight: 600;
+        }
+
+        .profile-connect button:hover .profile-name {
+            color: var(--accent);
+        }
+
+        .profile-delete button {
+            background: transparent;
+            border: 1px solid var(--border);
+            color: var(--text-dim);
+            width: 36px;
+            height: 36px;
+            border-radius: var(--radius);
+            cursor: pointer;
+            font-size: 0.85rem;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .profile-delete button:hover {
+            border-color: var(--danger);
+            color: var(--danger);
+            background: #ff455710;
+        }
+
+        /* Form card */
+        .card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 1.75rem;
+            animation: fadeUp 0.5s 0.2s ease both;
+        }
+
+        .form-row {
+            margin-bottom: 1rem;
+        }
+
+        .form-row label {
+            display: block;
+            font-size: 0.65rem;
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+            color: var(--text-dim);
+            margin-bottom: 0.4rem;
+        }
+
+        .form-row input {
+            width: 100%;
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            color: var(--text);
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.85rem;
+            padding: 0.65rem 0.9rem;
+            outline: none;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        .form-row input:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px var(--accent-dim);
+        }
+
+        .form-row input::placeholder { color: var(--text-dim); }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 100px;
+            gap: 0.75rem;
+        }
+
+        .divider {
+            height: 1px;
+            background: var(--border);
+            margin: 1.25rem 0;
+        }
+
+        .connect-btn {
+            width: 100%;
+            background: var(--accent);
+            color: #000;
+            border: none;
+            border-radius: var(--radius);
+            padding: 0.8rem;
+            font-family: 'Syne', sans-serif;
+            font-size: 0.95rem;
+            font-weight: 700;
+            letter-spacing: 0.05em;
+            cursor: pointer;
+            transition: all 0.2s;
+            margin-top: 1.25rem;
+        }
+
+        .connect-btn:hover {
+            background: #00ffb3;
+            box-shadow: 0 0 20px #00e5a040;
+            transform: translateY(-1px);
+        }
+
+        .connect-btn:active { transform: translateY(0); }
+
+        .error-msg {
+            background: #ff455712;
+            border: 1px solid #ff455740;
+            color: var(--danger);
+            border-radius: var(--radius);
+            padding: 0.75rem 1rem;
+            font-size: 0.8rem;
+            margin-top: 1rem;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+
+    <div class="logo">
+        <span class="logo-icon">⚡</span>
+        <h1><span>Shufy</span></h1>
+        <p>SSH File Manager</p>
+    </div>
+
+    {% if profiles %}
+    <div class="profiles-section">
+        <div class="section-label">Saved Profiles</div>
+        {% for name, profile in profiles.items %}
+        <div class="profile-item">
+            <div class="profile-connect">
+                <form method="POST">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="load_profile">
+                    <input type="hidden" name="profile_name" value="{{ name }}">
+                    <button type="submit">
+                        🔌 <span class="profile-name">{{ name }}</span>&nbsp;—&nbsp;{{ profile.username }}@{{ profile.host }}
+                    </button>
+                </form>
+            </div>
+            <div class="profile-delete">
+                <form method="POST" onsubmit="return confirm('Delete profile {{ name }}?')">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="delete_profile">
+                    <input type="hidden" name="profile_name" value="{{ name }}">
+                    <button type="submit">🗑️</button>
+                </form>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <div class="card">
+        <div class="section-label">New Connection</div>
+        <form method="POST">
+            {% csrf_token %}
+            <div class="form-grid">
+                <div class="form-row">
+                    <label>Host</label>
+                    <input type="text" name="host" placeholder="192.168.1.1" value="{{ host }}" required>
+                </div>
+                <div class="form-row">
+                    <label>Port</label>
+                    <input type="number" name="port" placeholder="22" value="{{ port|default:22 }}" required>
+                </div>
+            </div>
+            <div class="form-row">
+                <label>Username</label>
+                <input type="text" name="username" placeholder="root" value="{{ username }}" required>
+            </div>
+            <div class="form-row">
+                <label>Password</label>
+                <input type="password" name="password" placeholder="••••••••" value="{{ password }}" required>
+            </div>
+            <div class="form-row">
+                <label>Initial Path</label>
+                <input type="text" name="path" placeholder="/" value="{{ current_path|default:'/' }}">
+            </div>
+            <div class="divider"></div>
+            <div class="form-row">
+                <label>Save as Profile (optional)</label>
+                <input type="text" name="profile_name" placeholder="e.g. my-server">
+            </div>
+            <button type="submit" class="connect-btn">→ Connect</button>
+        </form>
+
+        {% if error %}
+        <div class="error-msg">⚠ {{ error }}</div>
+        {% endif %}
+    </div>
+
+</div>
+</body>
+</html>
